@@ -1,0 +1,138 @@
+{% load django_bootstrap5 %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sharanamati Express | शरणामती एक्सप्रेस</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+    {% bootstrap_css %}
+    {% bootstrap_javascript %}
+    <style>
+        :root {
+            --gov-red: #d32f2f;
+            --gov-blue: #003366;
+            --primary-gold: #ffd700;
+        }
+
+        body { background-color: #f0f2f5; font-family: 'Inter', sans-serif; }
+
+        /* Government Style Header */
+        .gov-bar { background: var(--gov-red); color: white; font-size: 0.8rem; padding: 5px 0; border-bottom: 3px solid var(--primary-gold); text-align: center; font-weight: bold; }
+        .navbar { background-color: var(--gov-blue) !important; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+
+        /* Moving Ticker */
+        .ticker-wrap { background: #fff; border: 2px solid var(--gov-blue); margin: 20px 0; overflow: hidden; border-radius: 5px; display: flex; }
+        .ticker-title { background: var(--gov-red); color: white; padding: 10px 20px; font-weight: 800; white-space: nowrap; z-index: 2; }
+        .ticker-text { display: inline-block; white-space: nowrap; padding-left: 100%; animation: ticker-move 30s linear infinite; font-weight: 700; color: var(--gov-blue); font-size: 1.1rem; padding-top: 10px; }
+        @keyframes ticker-move { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+
+        /* Card Logic: Side-by-side on PC, Stacked on Mobile */
+        .gov-card { background: white; border: none; border-bottom: 4px solid var(--gov-red); box-shadow: 0 4px 12px rgba(0,0,0,0.08); margin-bottom: 30px; overflow: hidden; border-radius: 8px; transition: 0.3s; }
+        .card-img-side { width: 100%; height: 250px; object-fit: cover; }
+
+        @media (min-width: 992px) {
+            .gov-card { display: flex; flex-direction: row; }
+            .card-img-side { width: 400px; height: auto; min-height: 250px; }
+            .card-body-side { padding: 30px; flex: 1; }
+        }
+
+        /* Event Specific Badge */
+        .event-meta { background: #f8f9fa; border-radius: 5px; padding: 10px; margin-bottom: 15px; border-left: 4px solid var(--primary-gold); font-weight: bold; color: var(--gov-blue); }
+
+        .section-title { color: var(--gov-blue); border-left: 8px solid var(--gov-red); padding-left: 15px; margin: 40px 0 25px 0; font-weight: 800; text-transform: uppercase; }
+        footer { background: var(--gov-blue); color: white; border-top: 5px solid var(--gov-red); padding: 30px 0; }
+    </style>
+</head>
+<body>
+
+<div class="gov-bar">नेपाल सरकार | Government of Nepal | Sharanamati News Portal</div>
+
+<nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+  <div class="container">
+    <a class="navbar-brand" href="#">SHARANAMATI <span style="color: var(--primary-gold);">EXPRESS</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto fw-bold">
+        <li class="nav-item"><a class="nav-link" href="#local">Local / स्थानीय</a></li>
+        <li class="nav-item"><a class="nav-link" href="#politics">Politics / राजनीति</a></li>
+        <li class="nav-item"><a class="nav-link" href="#events">Events / कार्यक्रम</a></li>
+        <li class="nav-item"><a class="nav-link" href="#about">About / परिचय</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-4">
+    <div class="ticker-wrap shadow-sm">
+        <div class="ticker-title">Headlines</div>
+        <div class="ticker-text">
+            {% for h in headlines %} • {{ h.headline }} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; {% empty %} • Welcome to Sharanamati Express {% endfor %}
+        </div>
+    </div>
+</div>
+
+<main class="container">
+  
+  <h3 class="section-title" id="local">Local News / स्थानीय समाचार</h3>
+  <div class="row">
+    {% for l in localnews %}
+    <div class="col-12">
+      <article class="gov-card">
+        <img src="{{ l.image.url }}" alt="{{ l.title }}" class="card-img-side">
+        <div class="card-body-side p-4">
+          <h2 class="fw-bold" style="color: var(--gov-blue);">{{ l.title }}</h2>
+          <p class="text-muted">{{ l.description }}</p>
+        </div>
+      </article>
+    </div>
+    {% endfor %}
+  </div>
+
+  <h3 class="section-title" id="events">Upcoming Events / आगामी कार्यक्रमहरू</h3>
+  <div class="row">
+    {% for e in events %}
+    <div class="col-12">
+      <article class="gov-card">
+        <img src="{{ e.image.url }}" alt="{{ e.title }}" class="card-img-side">
+        <div class="card-body-side p-4">
+          <h2 class="fw-bold" style="color: var(--gov-blue);">{{ e.title }}</h2>
+          
+          <div class="event-meta"> 
+            <span>⏰ समय (Time): {{ e.Time }}</span>
+          </div>
+
+          <p class="text-muted">{{ e.description }}</p>
+        </div>
+      </article>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5 text-muted">No upcoming events found. / कुनै कार्यक्रम उपलब्ध छैन।</div>
+    {% endfor %}
+  </div>
+
+  <h3 class="section-title" id="politics">Politics / राजनीति</h3>
+  <div class="row">
+    {% for p in politics %}
+    <div class="col-12">
+      <article class="gov-card">
+        <img src="{{ p.image.url }}" alt="{{ p.title }}" class="card-img-side">
+        <div class="card-body-side p-4">
+          <h2 class="fw-bold" style="color: var(--gov-blue);">{{ p.title }}</h2>
+          <p class="text-muted">{{ p.description }}</p>
+        </div>
+      </article>
+    </div>
+    {% endfor %}
+  </div>
+
+</main>
+
+<footer class="mt-5">
+    <div class="container text-center">
+        <p class="mb-1">© 2026 Sharanamati Express News Network</p>
+    </div>
+</footer>
+
+</body>
+</html>
